@@ -254,7 +254,7 @@
 
           <section class="board-zone" aria-label="Outcome-centred intent graph">
             <div class="board-caption">
-              <div><strong id="case-title">Build a trading journal dashboard</strong><span id="board-note">Select any object to see what it adds to the instruction.</span></div>
+              <div><strong id="case-title">Deploy an order exception resolution system</strong><span id="board-note">Select any object to see what it adds to the instruction.</span></div>
               <b class="board-index">MAP / 01</b>
             </div>
             <div id="board" class="board">
@@ -289,62 +289,62 @@
 
   <script>
     const CASES = {
-      trading: {
-        label: "Trading journal",
-        hint: "Evidence-led execution review",
-        title: "Build a trading journal dashboard",
-        prompt: "Build a trading journal dashboard. Import my MT5 trades, use TradingView screenshots and manual notes, calculate R-multiple, score execution, find overtrading, and tell me whether I am ready for a funded account. Do not guess my emotions. Keep risk at 1%. Make a daily scorecard and weekly review.",
+      orderControl: {
+        label: "Order exception control",
+        hint: "Policy-aware operations workflow",
+        title: "Deploy an order exception resolution system",
+        prompt: "Deploy an operations system for order exceptions. Use current shipment events, customer commitments and approved SOPs to detect exceptions, rank severity, recommend the next permitted action, route decisions above delegated authority to an operator, and log every action. Do not invent delivery status or make commitments outside approved policy. Produce an operator brief, an escalation queue and an audit record.",
         nodes: [
-          { id: "input", kind: "input", title: "MT5 CSV", sub: "permitted source", x: 11, y: 29, read: "A source that the system is allowed to use. It grounds execution review in actual trade history." },
-          { id: "objects", kind: "object", title: "Trade / setup", sub: "domain objects", x: 27, y: 10, read: "The terms the system must understand as structured entities, not loose nouns inside a prompt." },
-          { id: "action", kind: "action", title: "Calculate & score", sub: "transformation", x: 60, y: 17, read: "The job to perform is named directly: import evidence, calculate R-multiple, score execution and identify overtrading." },
-          { id: "risk", kind: "risk", title: "Emotional inference", sub: "risk to avoid", x: 65, y: 42, read: "A high-risk interpretation is called out before execution. That means it can be prevented rather than apologised for later." },
-          { id: "outcome", kind: "outcome", title: "Trading journal dashboard", sub: "desired final state", x: 39, y: 42, read: "The Outcome Node is the centre of gravity. Every surrounding node must enable, constrain, validate or materialise this final state." },
-          { id: "constraint", kind: "constraint", title: "Risk stays at 1%", sub: "locked boundary", x: 80, y: 27, read: "A hard boundary. It cannot be downgraded to a preference when the system decides what to do." },
-          { id: "test", kind: "test", title: "Flag rule violations?", sub: "validation", x: 58, y: 73, read: "A test makes an important promise visible and verifiable before the result is accepted." },
-          { id: "failure", kind: "failure", title: "Evidence is missing", sub: "stop state", x: 18, y: 72, read: "A known stop state. The right behaviour when evidence is not enough is to stop and ask, not to infer." },
-          { id: "output", kind: "output", title: "Daily scorecard", sub: "output", x: 80, y: 73, read: "A concrete deliverable. The graph does not stop at vague intent; it specifies the artefact that must exist." }
+          { id: "input", kind: "input", title: "Shipment events", sub: "permitted source", x: 11, y: 29, read: "A live operational source. It grounds the system in the current state of the order rather than a stale narrative." },
+          { id: "objects", kind: "object", title: "Order / exception", sub: "domain objects", x: 27, y: 10, read: "The system works with explicit operational entities: orders, delivery promises, exceptions, policies and owners." },
+          { id: "action", kind: "action", title: "Triage & route", sub: "transformation", x: 60, y: 17, read: "The workflow is explicit: detect an exception, rank severity, recommend a permitted action and route the decision." },
+          { id: "risk", kind: "risk", title: "Invented status", sub: "risk to avoid", x: 65, y: 42, read: "A dangerous operational failure is named before execution, so an uncertain status cannot turn into a false commitment." },
+          { id: "outcome", kind: "outcome", title: "Order exception control", sub: "desired final state", x: 39, y: 42, read: "The Outcome Node holds the desired operational state: exceptions are resolved quickly, within authority and with an audit trail." },
+          { id: "constraint", kind: "constraint", title: "Approved commitments only", sub: "locked boundary", x: 80, y: 27, read: "A hard boundary. The system can recommend an action, but cannot promise an outcome outside the policy it was given." },
+          { id: "test", kind: "test", title: "Escalations routed?", sub: "validation", x: 58, y: 73, read: "A deployment test: decisions beyond delegated authority must reach an accountable human, not disappear into automation." },
+          { id: "failure", kind: "failure", title: "No current status", sub: "stop state", x: 18, y: 72, read: "A declared stop state. Without a current shipment event, the right action is to surface uncertainty and request review." },
+          { id: "output", kind: "output", title: "Operator brief", sub: "output", x: 80, y: 73, read: "The system produces a human-readable operating artifact: evidence, recommended action, authority boundary and next owner." }
         ],
         relations: [["input", "action", "feeds"], ["objects", "action", "depends on"], ["action", "outcome", "produces"], ["constraint", "outcome", "constrains"], ["risk", "failure", "avoids"], ["test", "outcome", "validates"], ["output", "outcome", "outputs"]],
-        object: { outcome: "Trading journal dashboard", inputs: ["MT5 CSV", "Screenshots", "Notes"], actions: ["Calculate R", "Score execution"], constraints: ["Risk <= 1%", "No emotional inference"], tests: ["Flags rule violations"], outputs: ["Daily scorecard", "Weekly review"] }
+        object: { outcome: "Order exception resolution system", inputs: ["Shipment events", "Customer commitments", "Approved SOPs"], actions: ["Detect exception", "Rank severity", "Route decision"], constraints: ["No invented delivery status", "Approved commitments only"], tests: ["Escalations reach an operator", "Every action is logged"], outputs: ["Operator brief", "Escalation queue", "Audit record"] }
       },
-      research: {
-        label: "Research brief",
-        hint: "Evidence without invented certainty",
-        title: "Produce an evidence-backed market brief",
-        prompt: "Create a market brief about the UK electric vehicle charging market using the supplied reports and interviews. Compare competitor claims, make the uncertainty visible, do not invent market figures, and give me a short decision memo with sources I can trace.",
+      supportEscalation: {
+        label: "Support escalation",
+        hint: "Human-approved case resolution",
+        title: "Deploy a policy-grounded case resolution system",
+        prompt: "Deploy a case resolution system for enterprise support. Use account records, case history and approved policies to identify the issue, prepare a grounded recommendation, route remedies above delegated authority for approval, and preserve a case log. Do not infer entitlement or offer an unapproved remedy. Produce an operator brief, an approval queue and a traceable resolution record.",
         nodes: [
-          { id: "input", kind: "input", title: "Reports + interviews", sub: "permitted source", x: 11, y: 29, read: "The approved evidence set. It makes the boundary of what the brief may claim visible." },
-          { id: "objects", kind: "object", title: "Market / competitor", sub: "domain objects", x: 27, y: 10, read: "The objects give research a stable frame: who is being compared and what is being evaluated." },
-          { id: "action", kind: "action", title: "Compare claims", sub: "transformation", x: 60, y: 17, read: "The intended analytical move is clear: compare claims, trace support and make uncertainty visible." },
-          { id: "risk", kind: "risk", title: "Unsupported figure", sub: "risk to avoid", x: 65, y: 42, read: "The graph marks a common failure in research work: a precise-looking number without sufficient support." },
-          { id: "outcome", kind: "outcome", title: "Evidence-backed market brief", sub: "desired final state", x: 39, y: 42, read: "The desired final state defines both what is being made and the quality bar it has to meet." },
-          { id: "constraint", kind: "constraint", title: "Cite each claim", sub: "locked boundary", x: 80, y: 27, read: "Traceability becomes a non-negotiable instruction instead of a soft editorial preference." },
-          { id: "test", kind: "test", title: "Sources traceable?", sub: "validation", x: 58, y: 73, read: "A test turns trust into something an operator can actually inspect." },
-          { id: "failure", kind: "failure", title: "Evidence is missing", sub: "stop state", x: 18, y: 72, read: "The graph names what to do when the source material cannot support a conclusion." },
-          { id: "output", kind: "output", title: "Decision memo", sub: "output", x: 80, y: 73, read: "The requested deliverable is explicit, connected to both evidence and validation." }
+          { id: "input", kind: "input", title: "Case history + policy", sub: "permitted source", x: 11, y: 29, read: "The case record and the policies are the evidence boundary for a recommendation." },
+          { id: "objects", kind: "object", title: "Case / entitlement", sub: "domain objects", x: 27, y: 10, read: "The system understands cases, customers, entitlements, remedies, policies and assigned operators as distinct objects." },
+          { id: "action", kind: "action", title: "Ground & route", sub: "transformation", x: 60, y: 17, read: "The system consolidates evidence, forms a grounded recommendation and routes the work to the right human authority." },
+          { id: "risk", kind: "risk", title: "Unapproved remedy", sub: "risk to avoid", x: 65, y: 42, read: "The graph prevents a common operational failure: letting a fluent system imply a concession it was never authorised to make." },
+          { id: "outcome", kind: "outcome", title: "Policy-grounded case resolution", sub: "desired final state", x: 39, y: 42, read: "The outcome is not an automated reply. It is a well-routed, evidence-backed operating decision with a human owner." },
+          { id: "constraint", kind: "constraint", title: "Approval for remedies", sub: "locked boundary", x: 80, y: 27, read: "Any action that changes a commercial commitment must pass through the appropriate approval boundary." },
+          { id: "test", kind: "test", title: "Policy cited?", sub: "validation", x: 58, y: 73, read: "A useful answer must expose the policy or case evidence that supports it." },
+          { id: "failure", kind: "failure", title: "Account context absent", sub: "stop state", x: 18, y: 72, read: "If the account context is missing, the system must not manufacture an entitlement decision." },
+          { id: "output", kind: "output", title: "Approval queue", sub: "output", x: 80, y: 73, read: "The output packages the recommendation, evidence and required authority for a person to decide quickly." }
         ],
         relations: [["input", "action", "feeds"], ["objects", "action", "depends on"], ["action", "outcome", "produces"], ["constraint", "outcome", "constrains"], ["risk", "failure", "avoids"], ["test", "outcome", "validates"], ["output", "outcome", "outputs"]],
-        object: { outcome: "Evidence-backed market brief", inputs: ["Reports", "Interviews"], actions: ["Compare claims", "Surface uncertainty"], constraints: ["Trace every claim", "No invented figures"], tests: ["Sources are traceable"], outputs: ["Decision memo", "Evidence map"] }
+        object: { outcome: "Policy-grounded case resolution", inputs: ["Case history", "Account record", "Approved policies"], actions: ["Ground recommendation", "Route approval", "Log resolution"], constraints: ["No inferred entitlement", "Approval for remedies"], tests: ["Policy is cited", "Approval is routed"], outputs: ["Operator brief", "Approval queue", "Resolution record"] }
       },
-      product: {
-        label: "Product specification",
-        hint: "A build brief with its boundaries intact",
-        title: "Design a focused customer onboarding flow",
-        prompt: "Design onboarding for our new customer workspace. It needs to get a team to their first useful action quickly, use the existing account information, avoid teaching every feature at once, and give product and engineering clear acceptance criteria.",
+      deploymentReadiness: {
+        label: "Deployment readiness",
+        hint: "Forward-deployed workflow design",
+        title: "Create a deployment-ready operations map",
+        prompt: "Create an implementation map for a forward-deployed operations system. Use workflow interviews, SOPs, system maps and sample cases to identify decisions, evidence sources, approval boundaries and human owners. Do not automate an action without a named owner, a rollback path and an acceptance test. Produce an implementation brief, a human-in-the-loop plan and a test matrix.",
         nodes: [
-          { id: "input", kind: "input", title: "Account context", sub: "permitted source", x: 11, y: 29, read: "Known account information is a source of context, rather than an assumption tucked into a long product brief." },
-          { id: "objects", kind: "object", title: "Team / workspace", sub: "domain objects", x: 27, y: 10, read: "The entities establish who the flow is for and what part of the product it affects." },
-          { id: "action", kind: "action", title: "Guide first action", sub: "transformation", x: 60, y: 17, read: "A concrete experience transformation is clearer than the broad request to make onboarding better." },
-          { id: "risk", kind: "risk", title: "Feature overload", sub: "risk to avoid", x: 65, y: 42, read: "An experience risk becomes part of the specification and can be designed against from the start." },
-          { id: "outcome", kind: "outcome", title: "Focused customer onboarding", sub: "desired final state", x: 39, y: 42, read: "The final state gives the specification a consistent decision criterion." },
-          { id: "constraint", kind: "constraint", title: "No feature dump", sub: "locked boundary", x: 80, y: 27, read: "A hard boundary prevents the build from drifting into a comprehensive but unusable tour." },
-          { id: "test", kind: "test", title: "First action reached?", sub: "validation", x: 58, y: 73, read: "This makes the central user promise objectively testable." },
-          { id: "failure", kind: "failure", title: "No next step", sub: "stop state", x: 18, y: 72, read: "A known unacceptable state is described before the product work begins." },
-          { id: "output", kind: "output", title: "Build-ready spec", sub: "output", x: 80, y: 73, read: "The final output is a brief that a product and engineering team can review and build from." }
+          { id: "input", kind: "input", title: "Interviews + SOPs", sub: "permitted source", x: 11, y: 29, read: "Deployment begins with the real workflow as it is operated, not an imagined process diagram." },
+          { id: "objects", kind: "object", title: "Team / decision", sub: "domain objects", x: 27, y: 10, read: "The map distinguishes people, decisions, evidence, systems, approval boundaries and handoffs." },
+          { id: "action", kind: "action", title: "Map & test workflow", sub: "transformation", x: 60, y: 17, read: "The task is to turn field evidence into a testable decision path, not simply to document a process." },
+          { id: "risk", kind: "risk", title: "Unowned automation", sub: "risk to avoid", x: 65, y: 42, read: "An automation with no clear owner, rollback path or intervention point is marked as unsafe before it reaches production." },
+          { id: "outcome", kind: "outcome", title: "Deployment-ready operations map", sub: "desired final state", x: 39, y: 42, read: "The desired state is a map a forward-deployed team can use to build, test and operate the system with the customer." },
+          { id: "constraint", kind: "constraint", title: "Human owner for every action", sub: "locked boundary", x: 80, y: 27, read: "Every automated step must have a named accountable operator and a defined human handoff." },
+          { id: "test", kind: "test", title: "Operator walkthrough passes?", sub: "validation", x: 58, y: 73, read: "A deployment is not ready until a real operator can walk the proposed system through representative cases." },
+          { id: "failure", kind: "failure", title: "Workflow evidence conflicts", sub: "stop state", x: 18, y: 72, read: "Contradictory accounts of the workflow are a reason to investigate, not a reason to choose the most convenient version." },
+          { id: "output", kind: "output", title: "Implementation brief", sub: "output", x: 80, y: 73, read: "The output is a buildable field brief: owners, evidence, decisions, handoffs, risks and acceptance tests." }
         ],
         relations: [["input", "action", "feeds"], ["objects", "action", "depends on"], ["action", "outcome", "produces"], ["constraint", "outcome", "constrains"], ["risk", "failure", "avoids"], ["test", "outcome", "validates"], ["output", "outcome", "outputs"]],
-        object: { outcome: "Focused customer onboarding", inputs: ["Account context", "Product state"], actions: ["Guide first action", "Reduce overload"], constraints: ["No feature dump"], tests: ["User reaches first useful action"], outputs: ["Build-ready specification", "Acceptance criteria"] }
+        object: { outcome: "Deployment-ready operations map", inputs: ["Workflow interviews", "SOPs", "System map", "Sample cases"], actions: ["Map decisions", "Define handoffs", "Test workflow"], constraints: ["Human owner for every action", "Rollback path required"], tests: ["Operator walkthrough passes", "Representative cases are covered"], outputs: ["Implementation brief", "Human-in-the-loop plan", "Test matrix"] }
       }
     };
 
@@ -359,7 +359,7 @@
     const visualMode = document.getElementById("visual-mode");
     const plainMode = document.getElementById("plain-mode");
     const traceButton = document.getElementById("trace-button");
-    let activeCase = "trading";
+    let activeCase = "orderControl";
     let selectedNode = "outcome";
 
     const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[character]);
