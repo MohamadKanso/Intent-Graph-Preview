@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Intent Graph is a visual intent layer between human thinking and machine execution. This is a public portfolio preview, not the full product.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23080b0b'/%3E%3Ccircle cx='9' cy='9' r='4' fill='%2357e6d5'/%3E%3Ccircle cx='23' cy='23' r='4' fill='%23b7ef50'/%3E%3Cpath d='M11 11L21 21' stroke='%23f6f7f4' stroke-width='2'/%3E%3C/svg%3E">
+  <title>Intent Graph — Public Preview</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f6f7f4;
+      --muted: #94a19d;
+      --quiet: #5d6966;
+      --canvas: #080b0b;
+      --panel: #101515;
+      --panel-2: #151b1a;
+      --line: #293330;
+      --cyan: #57e6d5;
+      --lime: #b7ef50;
+      --amber: #f2c95c;
+      --coral: #ff747d;
+      --violet: #ae9cf8;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--canvas); scroll-behavior: smooth; }
+    body { margin: 0; min-width: 320px; color: var(--ink); background: var(--canvas); font-family: var(--sans); }
+    button { font: inherit; color: inherit; }
+    button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+    .site-shell { max-width: 1540px; margin: 0 auto; padding: 20px 28px 44px; }
+    .topbar { min-height: 56px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 760; letter-spacing: .01em; }
+    .brand-mark { position: relative; width: 23px; height: 23px; border: 2px solid var(--ink); border-radius: 7px; }
+    .brand-mark::before, .brand-mark::after { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); }
+    .brand-mark::before { top: -5px; left: -5px; }
+    .brand-mark::after { right: -5px; bottom: -5px; background: var(--lime); }
+    .preview-chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid #43514e; color: #c7d0cd; font-size: 12px; letter-spacing: .07em; text-transform: uppercase; }
+    .preview-chip::before { content: ""; width: 7px; height: 7px; background: var(--lime); border-radius: 50%; box-shadow: 0 0 12px rgba(183,239,80,.55); }
+
+    .masthead { display: grid; grid-template-columns: minmax(0, .82fr) minmax(610px, 1.18fr); align-items: end; gap: 40px; padding: 48px 0 30px; }
+    .eyebrow { margin: 0 0 14px; color: var(--cyan); font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { max-width: 580px; margin: 0; font-family: var(--serif); font-size: clamp(48px, 6vw, 90px); font-weight: 500; letter-spacing: -.045em; line-height: .89; }
+    .masthead-copy { max-width: 440px; margin: 20px 0 0; color: #bcc7c3; font-size: 18px; line-height: 1.5; }
+    .path-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; border: 1px solid var(--line); background: #0c1110; padding: 10px; }
+    .path-step { min-height: 96px; padding: 14px; border: 1px solid #23302c; background: #111817; display: flex; flex-direction: column; justify-content: space-between; }
+    .path-step strong { font-size: 14px; }
+    .path-step span { color: var(--muted); font-size: 12px; line-height: 1.4; }
+    .path-step.active { border-color: rgba(87,230,213,.58); background: rgba(87,230,213,.055); }
+    .path-step.active strong { color: var(--cyan); }
+
+    .preview-app { overflow: hidden; border: 1px solid #313c38; background: #0d1211; box-shadow: 0 26px 70px rgba(0,0,0,.26); }
+    .app-topline { min-height: 62px; padding: 11px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); }
+    .app-title { display: flex; align-items: center; gap: 12px; }
+    .app-title b { font-size: 15px; }
+    .app-title span { color: var(--muted); font-size: 13px; }
+    .mode-toggle { display: inline-flex; padding: 3px; border: 1px solid #31403b; background: #080c0c; }
+    .mode-toggle button { cursor: pointer; border: 0; padding: 8px 11px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .mode-toggle button.active { color: var(--ink); background: #1a2925; box-shadow: inset 0 0 0 1px rgba(87,230,213,.38); }
+    .play-flow { cursor: pointer; border: 1px solid #416963; padding: 9px 12px; background: #122925; color: #defef8; font-size: 12px; font-weight: 800; }
+    .play-flow:hover { background: #173630; }
+
+    .app-body { display: grid; grid-template-columns: 210px minmax(520px, 1fr) 280px; min-height: 665px; }
+    .preview-rail { padding: 18px 14px; border-right: 1px solid var(--line); background: #0e1413; }
+    .rail-heading, .panel-kicker { margin: 0 0 11px; color: #d9e2de; font-size: 11px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .rail-copy { margin: 0 0 18px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .scenario-list { display: grid; gap: 7px; }
+    .scenario { cursor: pointer; width: 100%; padding: 11px; text-align: left; border: 1px solid #26322f; background: #121918; color: #d9e3df; }
+    .scenario:hover { border-color: #526a63; }
+    .scenario.active { border-color: var(--cyan); background: rgba(87,230,213,.07); }
+    .scenario strong { display: block; font-size: 13px; }
+    .scenario span { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 1.3; }
+    .rail-rule { height: 1px; background: var(--line); margin: 20px 0; }
+    .legend { display: grid; gap: 9px; }
+    .legend-row { display: flex; align-items: center; gap: 8px; color: #b8c3bf; font-size: 11px; }
+    .legend-mark { width: 15px; height: 15px; flex: 0 0 auto; border: 1px solid var(--cyan); }
+    .legend-mark.object { border-radius: 50%; border-color: var(--lime); }
+    .legend-mark.constraint { border-color: var(--amber); box-shadow: inset 0 0 0 3px #1a1710; }
+    .legend-mark.test { border-color: var(--lime); transform: rotate(45deg); }
+    .legend-mark.risk { border-color: var(--coral); border-radius: 2px 2px 10px 2px; }
+
+    .graph-panel { position: relative; min-width: 0; overflow: hidden; background-color: #090d0d; background-image: linear-gradient(rgba(87,230,213,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(87,230,213,.045) 1px, transparent 1px); background-size: 34px 34px; }
+    .graph-toolbar { min-height: 56px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(46,59,55,.8); background: rgba(11,16,15,.92); }
+    .graph-caption { display: flex; flex-direction: column; gap: 2px; }
+    .graph-caption strong { font-size: 14px; }
+    .graph-caption span { color: var(--muted); font-size: 11px; }
+    .live-indicator { display: inline-flex; align-items: center; gap: 7px; color: #b8c3be; font-size: 11px; }
+    .live-indicator i { display: block; width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 12px rgba(183,239,80,.68); }
+    .graph-area { position: relative; min-height: 609px; }
+    .graph-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    .edge { fill: none; stroke: #45605a; stroke-width: 2; stroke-linecap: round; opacity: .74; }
+    .edge.emphasis { stroke: var(--cyan); stroke-width: 3; }
+    .edge.dashed { stroke: var(--coral); stroke-dasharray: 7 8; }
+    .edge-label { fill: #aebbb6; font-size: 12px; font-family: var(--sans); font-weight: 800; letter-spacing: .02em; }
+    .graph-node { position: absolute; z-index: 2; width: 148px; min-height: 78px; padding: 11px 12px; border: 1px solid #44615a; background: rgba(13,20,18,.96); color: var(--ink); cursor: pointer; text-align: left; transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease, background .2s ease; }
+    .graph-node:hover { transform: translateY(-3px); border-color: var(--cyan); box-shadow: 0 12px 28px rgba(0,0,0,.25); }
+    .graph-node.selected { z-index: 5; border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(87,230,213,.14), 0 13px 26px rgba(0,0,0,.34); }
+    .graph-node::before { content: attr(data-type); display: block; margin-bottom: 6px; color: #8ca19a; font-size: 9px; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
+    .graph-node strong { display: block; font-size: 13px; line-height: 1.13; letter-spacing: -.01em; }
+    .graph-node span { display: block; margin-top: 6px; color: var(--muted); font-size: 10px; line-height: 1.25; }
+    .graph-node.outcome { width: 214px; min-height: 134px; padding: 17px; border: 2px solid var(--cyan); background: linear-gradient(145deg, rgba(24,67,61,.76), rgba(13,20,18,.96)); }
+    .graph-node.outcome strong { font-size: 19px; line-height: 1.05; }
+    .graph-node.object { width: 132px; min-height: 112px; border-radius: 50%; border-color: #6f9828; text-align: center; display: grid; align-content: center; padding: 17px; }
+    .graph-node.object::before { color: #a8ca6d; }
+    .graph-node.object span { margin-inline: auto; }
+    .graph-node.constraint { border-color: #a88221; background: rgba(37,31,13,.74); }
+    .graph-node.constraint::after { content: "LOCK"; position: absolute; top: 9px; right: 9px; color: var(--amber); font-size: 8px; font-weight: 850; letter-spacing: .12em; }
+    .graph-node.constraint::before { color: #d5b359; }
+    .graph-node.test, .graph-node.success { border-color: #6c9a29; background: rgba(24,38,12,.72); }
+    .graph-node.test::before, .graph-node.success::before { color: #b7ef50; }
+    .graph-node.risk, .graph-node.failure { border-color: #b4535d; background: rgba(46,19,23,.77); }
+    .graph-node.risk::before, .graph-node.failure::before { color: #ff9aa1; }
+    .graph-node.example { border-style: dashed; border-color: var(--violet); }
+    .graph-node.output { border-color: #408d99; background: rgba(10,35,39,.74); }
+    .graph-node.action { border-color: #438f99; }
+    .node-pulse { animation: nodePulse 1.1s ease both; }
+    @keyframes nodePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(87,230,213,0); } 42% { box-shadow: 0 0 0 7px rgba(87,230,213,.2), 0 0 30px rgba(87,230,213,.34); border-color: var(--cyan); } }
+
+    .prompt-view { display: none; min-height: 609px; padding: 28px; background: linear-gradient(135deg, rgba(89,52,63,.12), transparent 46%), #0b0f0f; }
+    .prompt-view.visible { display: block; }
+    .prompt-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; max-width: 650px; }
+    .prompt-heading h2 { margin: 0; font-size: 20px; letter-spacing: -.02em; }
+    .prompt-heading p { max-width: 450px; margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .loss-meter { display: flex; align-items: center; gap: 9px; color: #ff9aa1; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .loss-meter i { display: block; width: 70px; height: 7px; background: linear-gradient(90deg, var(--coral) 0 82%, #37413e 82%); }
+    .prompt-card { max-width: 700px; margin-top: 38px; padding: 23px; border-left: 3px solid var(--coral); background: #151516; color: #d5d2d4; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.72; box-shadow: 0 15px 35px rgba(0,0,0,.22); }
+    .loss-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+    .loss-tags span { padding: 7px 9px; border: 1px solid rgba(255,116,125,.28); color: #f4aaae; font-size: 11px; }
+
+    .inspector { padding: 17px 15px; border-left: 1px solid var(--line); background: #101615; }
+    .inspector-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+    .inspector-heading strong { font-size: 14px; }
+    .inspector-heading span { color: var(--lime); font-size: 10px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
+    .node-detail { padding: 18px 0; border-bottom: 1px solid var(--line); }
+    .detail-type { color: var(--cyan); font-size: 10px; font-weight: 850; letter-spacing: .13em; text-transform: uppercase; }
+    .node-detail h2 { margin: 8px 0 7px; font-size: 20px; letter-spacing: -.035em; line-height: 1.05; }
+    .node-detail p { margin: 0; color: #afbab5; font-size: 12px; line-height: 1.52; }
+    .structural-read { margin-top: 13px; padding: 10px; border: 1px solid #2c3935; background: #151c1a; color: #c5cfca; font-size: 11px; line-height: 1.4; }
+    .object-preview { padding-top: 16px; }
+    .object-preview pre { max-height: 230px; overflow: auto; margin: 0; padding: 12px; border: 1px solid #2b3733; background: #090d0c; color: #b6c7c0; font-size: 10px; line-height: 1.48; white-space: pre-wrap; }
+    .json-key { color: var(--cyan); }
+    .json-value { color: #ddedb4; }
+    .preview-only-note { margin-top: 14px; color: var(--muted); font-size: 10px; line-height: 1.45; }
+
+    .explain-band { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 1px; border-top: 1px solid var(--line); background: var(--line); }
+    .explain-card { min-height: 145px; padding: 18px; background: #0d1211; }
+    .explain-card b { display: block; font-size: 14px; }
+    .explain-card p { margin: 9px 0 0; max-width: 350px; color: var(--muted); font-size: 12px; line-height: 1.48; }
+    .explain-card .underlined { color: #dce8e2; text-decoration: underline; text-decoration-color: var(--cyan); text-underline-offset: 4px; }
+    .footer { display: flex; justify-content: space-between; gap: 20px; padding: 28px 0 0; color: var(--quiet); font-size: 12px; line-height: 1.45; }
+    .footer a { color: #a8bdb5; }
+
+    @media (max-width: 1120px) {
+      .site-shell { padding-inline: 18px; }
+      .masthead { grid-template-columns: 1fr; gap: 26px; }
+      .app-body { grid-template-columns: 185px minmax(460px, 1fr) 248px; }
+      .graph-node { transform: scale(.9); transform-origin: center; }
+      .graph-node:hover { transform: translateY(-3px) scale(.9); }
+    }
+    @media (max-width: 880px) {
+      .app-topline { align-items: flex-start; flex-wrap: wrap; }
+      .app-body { grid-template-columns: 1fr; }
+      .preview-rail { border-right: 0; border-bottom: 1px solid var(--line); }
+      .scenario-list { grid-template-columns: repeat(3, 1fr); }
+      .legend, .rail-rule { display: none; }
+      .inspector { border-left: 0; border-top: 1px solid var(--line); }
+      .graph-area, .prompt-view { min-height: 580px; }
+      .explain-band { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .site-shell { padding: 12px 12px 30px; }
+      .topbar { min-height: 48px; }
+      .masthead { padding: 35px 0 22px; }
+      h1 { font-size: 51px; }
+      .path-strip { grid-template-columns: repeat(2, 1fr); }
+      .app-topline { padding: 10px; }
+      .app-title span { display: none; }
+      .mode-toggle { order: 3; width: 100%; }
+      .mode-toggle button { flex: 1; }
+      .play-flow { margin-left: auto; }
+      .scenario-list { grid-template-columns: 1fr; }
+      .graph-toolbar { padding-inline: 11px; }
+      .graph-caption span { display: none; }
+      .graph-area { min-height: 510px; overflow: auto; }
+      .graph-svg, #graph-nodes { width: 760px; }
+      .graph-node { transform: scale(.78); }
+      .graph-node:hover { transform: translateY(-3px) scale(.78); }
+      .prompt-view { min-height: 510px; padding: 20px; }
+      .prompt-heading { display: block; }
+      .loss-meter { margin-top: 14px; }
+      .footer { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <div class="site-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span> Intent Graph</div>
+      <span class="preview-chip">Public portfolio preview</span>
+    </header>
+
+    <section class="masthead" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">A visual intent layer</p>
+        <h1 id="page-title">From what you mean to what gets built.</h1>
+        <p class="masthead-copy">Intent Graph helps a person assemble a goal, its evidence, rules and tests as a structured visual model before an intelligent system executes it.</p>
+      </div>
+      <div class="path-strip" aria-label="How Intent Graph works">
+        <div class="path-step"><strong>1. Capture</strong><span>A person starts with a rough idea, not a perfect prompt.</span></div>
+        <div class="path-step active"><strong>2. Structure</strong><span>Intent becomes an Outcome Node with connected meaning.</span></div>
+        <div class="path-step"><strong>3. Validate</strong><span>Constraints, risks and tests expose what is missing.</span></div>
+        <div class="path-step"><strong>4. Execute</strong><span>The graph compiles into an Intent Object and build brief.</span></div>
+      </div>
+    </section>
+
+    <main class="preview-app" aria-label="Interactive Intent Graph portfolio demonstration">
+      <div class="app-topline">
+        <div class="app-title"><b>Interactive system preview</b><span>Explore the concept; this is not the private editor.</span></div>
+        <div class="mode-toggle" aria-label="Representation mode">
+          <button class="active" id="graph-mode" type="button">Visual Intent</button>
+          <button id="prompt-mode" type="button">English Prompt</button>
+        </div>
+        <button class="play-flow" id="play-flow" type="button">Play the flow</button>
+      </div>
+
+      <div class="app-body">
+        <aside class="preview-rail" aria-label="Preview controls">
+          <p class="rail-heading">Choose a scenario</p>
+          <p class="rail-copy">The graph stays centred on an outcome; the supporting nodes change with the job.</p>
+          <div class="scenario-list" id="scenario-list"></div>
+          <div class="rail-rule"></div>
+          <p class="rail-heading">Visual grammar</p>
+          <div class="legend">
+            <div class="legend-row"><i class="legend-mark"></i> Source or input</div>
+            <div class="legend-row"><i class="legend-mark object"></i> Object or entity</div>
+            <div class="legend-row"><i class="legend-mark constraint"></i> Locked constraint</div>
+            <div class="legend-row"><i class="legend-mark test"></i> Test or success gate</div>
+            <div class="legend-row"><i class="legend-mark risk"></i> Risk or stop condition</div>
+          </div>
+        </aside>
+
+        <section class="graph-panel" aria-label="Visual Intent Graph">
+          <div class="graph-toolbar">
+            <div class="graph-caption"><strong id="scenario-title">Trading journal dashboard</strong><span id="graph-caption">Select a node to inspect what it contributes to the outcome.</span></div>
+            <span class="live-indicator"><i></i> structured, inspectable</span>
+          </div>
+          <div class="graph-area" id="graph-area">
+            <svg class="graph-svg" viewBox="0 0 1000 609" preserveAspectRatio="none" aria-hidden="true"><g id="edges"></g></svg>
+            <div id="graph-nodes"></div>
+          </div>
+          <div class="prompt-view" id="prompt-view" aria-live="polite"></div>
+        </section>
+
+        <aside class="inspector" aria-live="polite">
+          <div class="inspector-heading"><strong>Intent Object</strong><span>Preview</span></div>
+          <div class="node-detail" id="node-detail"></div>
+          <div class="object-preview">
+            <p class="panel-kicker">Machine-readable shape</p>
+            <pre id="intent-json"></pre>
+          </div>
+          <p class="preview-only-note">Portfolio preview only. It lets you inspect the method, but does not include the private editor, persistence, compiler, or export workflow.</p>
+        </aside>
+      </div>
+
+      <section class="explain-band" aria-label="What this preview demonstrates">
+        <article class="explain-card"><b>Not a prompt builder</b><p>A sentence can label intent, but it cannot carry every relationship. <span class="underlined">The graph is the instruction.</span></p></article>
+        <article class="explain-card"><b>Outcome first</b><p>The centre holds the desired final state. Inputs, actions, constraints, risks and tests exist to define or protect that state.</p></article>
+        <article class="explain-card"><b>Execution with less guessing</b><p>The machine receives a structured Intent Object: known sources, known rules, explicit stop states and acceptance tests.</p></article>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Intent Graph public preview. This demonstration is intentionally simplified for portfolio use; the full product and source remain private.</span>
+      <a href="https://github.com/MohamadKanso/intent-graph-preview">View preview repository</a>
+    </footer>
+  </div>
+
+  <script>
+    const scenarios = {
+      trading: {
+        label: "Trading journal",
+        hint: "Evidence-led execution review",
+        title: "Build a trading journal dashboard",
+        prompt: "Build a trading journal dashboard. Import my MT5 trades, use TradingView screenshots and manual notes, calculate R-multiple, score execution, find overtrading, and tell me whether I am ready for a funded account. Do not guess my emotions. Keep risk at 1%. Make a daily scorecard and weekly review.",
+        nodes: [
+          { id: "input", type: "input", title: "MT5 CSV", sub: "trade history", x: 12, y: 30, detail: "A permitted evidence source. It grounds calculations in a record of actual trades." },
+          { id: "objects", type: "object", title: "Trade / Setup", sub: "entities", x: 27, y: 13, detail: "The core domain objects. The system knows what it is reasoning about, not merely the words used." },
+          { id: "action", type: "action", title: "Calculate & score", sub: "execution action", x: 61, y: 19, detail: "A concrete transformation: import evidence, calculate R-multiple, score execution and detect overtrading." },
+          { id: "risk", type: "risk", title: "Emotional inference", sub: "risk to avoid", x: 67, y: 41, detail: "A high-risk assumption. It is deliberately identified so the system does not smuggle it into the result." },
+          { id: "outcome", type: "outcome", title: "Trading journal dashboard", sub: "desired final state", x: 39, y: 43, detail: "The Outcome Node is the anchor. Every connected node either defines, enables, protects or proves this final state." },
+          { id: "constraint", type: "constraint", title: "Risk stays at 1%", sub: "non-negotiable", x: 81, y: 28, detail: "A locked constraint. It is treated as a hard execution boundary, not an optional preference." },
+          { id: "test", type: "test", title: "Can it flag violations?", sub: "validation gate", x: 60, y: 74, detail: "A validation gate. Tests make the expected behaviour observable before anything is accepted." },
+          { id: "failure", type: "failure", title: "Missing journal evidence", sub: "stop condition", x: 22, y: 72, detail: "A declared failure condition. When evidence is missing, the system stops and asks rather than inventing certainty." },
+          { id: "output", type: "output", title: "Daily scorecard", sub: "output", x: 82, y: 74, detail: "The outcome becomes concrete, inspectable artifacts rather than a vague instruction to make something useful." }
+        ],
+        edges: [["input","action","feeds"],["objects","action","depends_on"],["action","outcome","produces"],["constraint","outcome","constrains"],["risk","failure","avoids"],["test","outcome","validates"],["output","outcome","outputs"]],
+        object: { outcome: "Trading journal dashboard", inputs: ["MT5 CSV", "Screenshots", "Trade notes"], actions: ["Calculate R", "Score execution"], constraints: ["Risk <= 1%", "No emotional inference"], tests: ["Flags rule violations"], outputs: ["Daily scorecard", "Weekly review"] }
+      },
+      research: {
+        label: "Research brief",
+        hint: "Evidence without unsupported claims",
+        title: "Produce an evidence-backed market brief",
+        prompt: "Create a market brief about the UK electric vehicle charging market using the supplied reports and interviews. Compare competitor claims, make the uncertainty visible, do not invent market figures, and give me a short decision memo with sources I can trace.",
+        nodes: [
+          { id: "input", type: "input", title: "Reports & interviews", sub: "source material", x: 12, y: 30, detail: "The evidence set defines what may be used. Sources are visible rather than buried inside prose." },
+          { id: "objects", type: "object", title: "Market / competitor", sub: "entities", x: 27, y: 13, detail: "The subject is defined as entities and relationships, giving research a stable frame." },
+          { id: "action", type: "action", title: "Compare claims", sub: "analysis action", x: 61, y: 19, detail: "The intended analytical transformation is explicit: compare claims, contrast evidence and surface uncertainty." },
+          { id: "risk", type: "risk", title: "Unsupported figure", sub: "risk to avoid", x: 67, y: 41, detail: "A marked risk prevents the system from manufacturing precise-looking but unsupported conclusions." },
+          { id: "outcome", type: "outcome", title: "Evidence-backed market brief", sub: "desired final state", x: 39, y: 43, detail: "The Outcome Node describes what success looks like before research begins." },
+          { id: "constraint", type: "constraint", title: "Cite each claim", sub: "non-negotiable", x: 81, y: 28, detail: "Every conclusion needs traceable evidence. This is a boundary, not an afterthought." },
+          { id: "test", type: "test", title: "Can sources be traced?", sub: "validation gate", x: 60, y: 74, detail: "This test turns a qualitative need into a concrete acceptance check." },
+          { id: "failure", type: "failure", title: "Evidence is missing", sub: "stop condition", x: 22, y: 72, detail: "Where evidence is not sufficient, the system should expose the gap rather than resolve it by inference." },
+          { id: "output", type: "output", title: "Decision memo", sub: "output", x: 82, y: 74, detail: "The requested deliverable is specified as an output, connected to its validation." }
+        ],
+        edges: [["input","action","feeds"],["objects","action","depends_on"],["action","outcome","produces"],["constraint","outcome","constrains"],["risk","failure","avoids"],["test","outcome","validates"],["output","outcome","outputs"]],
+        object: { outcome: "Evidence-backed market brief", inputs: ["Reports", "Interviews"], actions: ["Compare claims", "Surface uncertainty"], constraints: ["Trace every claim", "No invented figures"], tests: ["Sources are traceable"], outputs: ["Decision memo", "Evidence map"] }
+      },
+      product: {
+        label: "Product specification",
+        hint: "A build brief that holds its boundaries",
+        title: "Design a focused customer onboarding flow",
+        prompt: "Design onboarding for our new customer workspace. It needs to get a team to their first useful action quickly, use the existing account information, avoid teaching every feature at once, and give product and engineering clear acceptance criteria.",
+        nodes: [
+          { id: "input", type: "input", title: "Account context", sub: "known context", x: 12, y: 30, detail: "Existing account information enters as an explicit source of context, rather than an unstated assumption." },
+          { id: "objects", type: "object", title: "Team / workspace", sub: "entities", x: 27, y: 13, detail: "The entities establish who the flow is for and what part of the product it affects." },
+          { id: "action", type: "action", title: "Guide first action", sub: "experience action", x: 61, y: 19, detail: "The intended transformation is specific: guide people to a first useful action, not simply make onboarding better." },
+          { id: "risk", type: "risk", title: "Feature overload", sub: "risk to avoid", x: 67, y: 41, detail: "The graph makes a UX risk visible so it can be actively designed against." },
+          { id: "outcome", type: "outcome", title: "Focused customer onboarding", sub: "desired final state", x: 39, y: 43, detail: "The outcome gives the whole specification a centre of gravity and a decision criterion." },
+          { id: "constraint", type: "constraint", title: "No feature dump", sub: "non-negotiable", x: 81, y: 28, detail: "This prevents the build from drifting into an exhaustive but unusable tour." },
+          { id: "test", type: "test", title: "First action reached?", sub: "validation gate", x: 60, y: 74, detail: "The test measures whether the system delivered the user-facing value it promised." },
+          { id: "failure", type: "failure", title: "No clear next step", sub: "stop condition", x: 22, y: 72, detail: "A failure condition specifies a known unacceptable state before the product is built." },
+          { id: "output", type: "output", title: "Build-ready spec", sub: "output", x: 82, y: 74, detail: "The graph produces a tangible engineering and product artifact with acceptance criteria." }
+        ],
+        edges: [["input","action","feeds"],["objects","action","depends_on"],["action","outcome","produces"],["constraint","outcome","constrains"],["risk","failure","avoids"],["test","outcome","validates"],["output","outcome","outputs"]],
+        object: { outcome: "Focused customer onboarding", inputs: ["Account context", "Existing product state"], actions: ["Guide first action", "Reduce overload"], constraints: ["No feature dump"], tests: ["User reaches first useful action"], outputs: ["Build-ready specification", "Acceptance criteria"] }
+      }
+    };
+
+    const graphNodes = document.getElementById("graph-nodes");
+    const edgesLayer = document.getElementById("edges");
+    const nodeDetail = document.getElementById("node-detail");
+    const intentJson = document.getElementById("intent-json");
+    const scenarioList = document.getElementById("scenario-list");
+    const promptView = document.getElementById("prompt-view");
+    const graphArea = document.getElementById("graph-area");
+    const graphMode = document.getElementById("graph-mode");
+    const promptMode = document.getElementById("prompt-mode");
+    const scenarioTitle = document.getElementById("scenario-title");
+    const graphCaption = document.getElementById("graph-caption");
+    let activeScenario = "trading";
+    let selectedNode = "outcome";
+
+    function escapeHtml(value) { return String(value).replace(/[&<>"]/g, (character) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" })[character]); }
+    function nodeById(id) { return scenarios[activeScenario].nodes.find((node) => node.id === id); }
+    function center(node) { const outcome = node.type === "outcome"; const object = node.type === "object"; const width = outcome ? 214 : object ? 132 : 148; const height = outcome ? 134 : object ? 112 : 78; return { x: node.x * 10 + width / 2, y: node.y * 6.09 + height / 2 }; }
+    function edgePath(from, to) { const start = center(from); const end = center(to); const control = Math.max(42, Math.abs(end.x - start.x) * .34); return `M ${start.x} ${start.y} C ${start.x + control} ${start.y}, ${end.x - control} ${end.y}, ${end.x} ${end.y}`; }
+    function relationshipLabel(from, to, label) { const a = center(from); const b = center(to); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 8, label }; }
+
+    function renderScenarios() {
+      scenarioList.innerHTML = Object.entries(scenarios).map(([id, scenario]) => `<button class="scenario ${id === activeScenario ? "active" : ""}" type="button" data-scenario="${id}"><strong>${escapeHtml(scenario.label)}</strong><span>${escapeHtml(scenario.hint)}</span></button>`).join("");
+      scenarioList.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => { activeScenario = button.dataset.scenario; selectedNode = "outcome"; render(); }));
+    }
+
+    function renderEdges() {
+      const scenario = scenarios[activeScenario];
+      edgesLayer.innerHTML = scenario.edges.map(([fromId, toId, relation]) => {
+        const from = nodeById(fromId); const to = nodeById(toId); const label = relationshipLabel(from, to, relation);
+        const selected = fromId === selectedNode || toId === selectedNode;
+        const dashed = relation === "avoids" ? " dashed" : "";
+        return `<path class="edge${selected ? " emphasis" : ""}${dashed}" d="${edgePath(from, to)}"></path><text class="edge-label" x="${label.x}" y="${label.y}" text-anchor="middle">${relation}</text>`;
+      }).join("");
+    }
+
+    function renderNodeDetail() {
+      const node = nodeById(selectedNode);
+      nodeDetail.innerHTML = `<div class="detail-type">${escapeHtml(node.type.replace("-", " "))} node</div><h2>${escapeHtml(node.title)}</h2><p>${escapeHtml(node.detail)}</p><div class="structural-read"><b>Structural contribution</b><br>${node.type === "outcome" ? "Defines the final state that all surrounding choices must serve." : node.type === "constraint" ? "Locks a condition that execution cannot negotiate away." : node.type === "test" ? "Makes a promise about the outcome observable and checkable." : node.type === "risk" || node.type === "failure" ? "Names what must not happen, so the system can stop or protect against it." : "Carries a specific piece of meaning into the final Intent Object."}</div>`;
+    }
+
+    function renderObject() {
+      const object = scenarios[activeScenario].object;
+      const rows = Object.entries(object).map(([key, value]) => `  <span class="json-key">"${key}"</span>: <span class="json-value">${JSON.stringify(value)}</span>`).join(",\n");
+      intentJson.innerHTML = `{\n${rows}\n}`;
+    }
+
+    function renderPrompt() {
+      const scenario = scenarios[activeScenario];
+      promptView.innerHTML = `<div class="prompt-heading"><div><h2>The same idea as a prompt</h2><p>It can describe the task, but sources, constraints, relationships and tests have to be inferred from a long piece of language.</p></div><span class="loss-meter"><i></i> high intent loss</span></div><div class="prompt-card">${escapeHtml(scenario.prompt)}</div><div class="loss-tags"><span>source relationships implicit</span><span>constraints easy to miss</span><span>tests not connected to outputs</span><span>ambiguous stop conditions</span></div>`;
+    }
+
+    function renderGraph() {
+      const scenario = scenarios[activeScenario];
+      graphNodes.innerHTML = scenario.nodes.map((node) => `<button class="graph-node ${node.type} ${node.id === selectedNode ? "selected" : ""}" data-id="${node.id}" data-type="${node.type}" type="button" style="left:${node.x}%;top:${node.y}%"><strong>${escapeHtml(node.title)}</strong><span>${escapeHtml(node.sub)}</span></button>`).join("");
+      graphNodes.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => { selectedNode = button.dataset.id; renderGraph(); renderEdges(); renderNodeDetail(); }));
+      renderEdges();
+    }
+
+    function render() {
+      renderScenarios();
+      renderGraph();
+      renderNodeDetail();
+      renderObject();
+      renderPrompt();
+      scenarioTitle.textContent = scenarios[activeScenario].title;
+      graphCaption.textContent = "Select a node to inspect what it contributes to the outcome.";
+    }
+
+    function setMode(mode) {
+      const prompt = mode === "prompt";
+      graphArea.style.display = prompt ? "none" : "block";
+      promptView.classList.toggle("visible", prompt);
+      graphMode.classList.toggle("active", !prompt);
+      promptMode.classList.toggle("active", prompt);
+    }
+
+    document.getElementById("play-flow").addEventListener("click", () => {
+      setMode("graph");
+      const sequence = ["input", "objects", "action", "constraint", "risk", "test", "outcome", "output"];
+      sequence.forEach((id, index) => setTimeout(() => {
+        const element = graphNodes.querySelector(`[data-id="${id}"]`);
+        if (!element) return;
+        element.classList.remove("node-pulse");
+        void element.offsetWidth;
+        element.classList.add("node-pulse");
+        graphCaption.textContent = `${nodeById(id).title}: ${nodeById(id).detail}`;
+        if (index === sequence.length - 1) setTimeout(() => { graphCaption.textContent = "The result is a structured, inspectable brief rather than an inferred prompt."; }, 1400);
+      }, index * 500));
+    });
+    graphMode.addEventListener("click", () => setMode("graph"));
+    promptMode.addEventListener("click", () => setMode("prompt"));
+    render();
+  </script>
+</body>
+</html>
