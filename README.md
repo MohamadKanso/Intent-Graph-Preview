@@ -17,6 +17,6 @@ The complete application remains in a separate private repository.
 
 ## Preview
 
-Once GitHub Pages is enabled, the public preview is available at:
+The public preview is available at:
 
-https://mohamadkanso.github.io/intent-graph-preview/
+https://mohamadkanso.github.io/Intent-Graph-Preview/
