@@ -1,22 +1,11 @@
-# Intent Graph: Public Preview
+# IntentGraph
 
-This repository is a public, portfolio-only demonstration of the Intent Graph concept.
+Turn a rough idea into a brief your AI coding tool can follow.
 
-It intentionally contains a single static interactive preview that explains the core flow:
+**[Try the public beta ↗](https://useintentgraph.vercel.app/)**
 
-1. Start with a rough human idea.
-2. Organize the meaning around an Outcome Node.
-3. Attach inputs, actions, constraints, risks, tests, and outputs.
-4. Produce a structured Intent Object for execution.
+IntentGraph is still in development. Try **Explore an example** to see how one decision changes a brief, or start with your own idea. No account or download needed.
 
-## What is not included
+Projects stay in your browser. Reviews run on the server, so leave out sensitive information.
 
-This is not the full product. It does not contain the private application source, visual editor implementation, local project persistence, deterministic compiler, validation engine, export workflow, API routes, or any internal product logic.
-
-The complete application remains in a separate private repository.
-
-## Preview
-
-The public preview is available at:
-
-https://mohamadkanso.github.io/Intent-Graph-Preview/
+This repository keeps the original preview link working. The application source is private.
